@@ -2,8 +2,8 @@ const { spawn } = require('node:child_process');
 const path = require('node:path');
 const levels = require('../public/levels.json');
 module.exports = async (req,res) => {
-  if(req.method!=='POST') return res.status(405).json({error:'POST required'});
-  let data=req.body;
+  if(!['GET','POST'].includes(req.method)) return res.status(405).json({error:'GET or POST required'});
+  let data=req.method==='GET'?req.query:req.body;
   if(typeof data==='string') {try{data=JSON.parse(data)}catch{return res.status(400).json({error:'Invalid JSON'})}}
   const {algorithm,levelId}=data||{};
   const level=levels.find(l=>l.id===Number(levelId));
