@@ -3,8 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "build:cpp": "mkdir -p engine && g++ -std=c++17 -O2 -static-libstdc++ -static-libgcc public/cpp/*.cpp -o engine/solver",
-    "build": "echo 'Static interface ready'",
+    "build:cpp": "mkdir -p engine && g++ -std=c++17 -O2 public/cpp/*.cpp -o engine/solver",
+    "build": "npm test",
     "test": "node tests/solver.cjs"
   },
   "engines": {
