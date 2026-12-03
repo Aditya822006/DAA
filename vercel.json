@@ -1,0 +1,12 @@
+{
+  "framework": null,
+  "installCommand": "npm run build:cpp",
+  "buildCommand": "npm run build",
+  "outputDirectory": "public",
+  "functions": {
+    "api/solve.js": {
+      "includeFiles": "engine/solver",
+      "maxDuration": 10
+    }
+  }
+}
