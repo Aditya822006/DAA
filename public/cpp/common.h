@@ -11,7 +11,13 @@
 #include <vector>
 using namespace std;
 struct Board { int w,h; string tiles; vector<int> targets; };
-struct Node { string state,path; int pushes=0; };
+struct Node {
+    string state, path;
+    int pushes = 0;
+    int g = 0;  // moves already made
+    int h = 0;  // estimated moves remaining
+    int f = 0;  // total estimated cost
+};
 struct Result {
     bool solved=false, limited=false;
     string path;
@@ -51,16 +57,24 @@ inline vector<Node> successors(const Board& b,const Node& n) {
     }
     return out;
 }
-// Admissible and consistent: sum of nearest-target Manhattan distances.
-inline int heuristic(const Board& b,const string& s) {
-    int h=0;
-    for(int p=0;p<(int)s.size();++p) if(s[p]=='B') {
-        int best=100000;
-        for(int t:b.targets)
-            best=min(best,abs(p/b.w-t/b.w)+abs(p%b.w-t%b.w));
-        h+=best;
+// Manhattan distance between two cells (row and column).
+inline int manhattan(const Board& board, int a, int b) {
+    int rowDistance = abs(a / board.w - b / board.w);
+    int colDistance = abs(a % board.w - b % board.w);
+    return rowDistance + colDistance;
+}
+
+// Add the nearest-target distance of every box.
+inline int heuristic(const Board& board, const string& state) {
+    int total = 0;
+    for (int box = 0; box < (int)state.size(); box++) {
+        if (state[box] != 'B') continue;
+        int nearest = 100000;
+        for (int target : board.targets)
+            nearest = min(nearest, manhattan(board, box, target));
+        total += nearest;
     }
-    return h;
+    return total;
 }
 inline bool budget(Result& r,chrono::steady_clock::time_point start) {
     if(r.explored>=60000 ||

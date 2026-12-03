@@ -1,24 +1,38 @@
 #include "common.h"
 
-// Priority queue: smallest estimated remaining cost h(n).
-Result greedy(const Board& b,const Node& initial) {
-    auto cmp=[&](const Node& a,const Node& c) {
-        return heuristic(b,a.state)>heuristic(b,c.state);
-    };
-    priority_queue<Node,vector<Node>,decltype(cmp)> q(cmp);
+// Smallest h gets highest priority.
+struct CompareH {
+    bool operator()(const Node& a, const Node& b) const {
+        return a.h > b.h;
+    }
+};
+
+Result greedy(const Board& board, const Node& initial) {
+    priority_queue<Node, vector<Node>, CompareH> q;
     unordered_set<string> visited;
     Result r;
-    auto start=chrono::steady_clock::now();
-    q.push(initial); visited.insert(initial.state);
-    while(!q.empty() && budget(r,start)) {
-        Node n=q.top(); q.pop();
-        ++r.explored;
-        if(goal(b,n.state)) return solved(r,n);
-        for(Node c:successors(b,n)) {
-            ++r.generated;
-            if(visited.insert(c.state).second) q.push(c);
+    auto start = chrono::steady_clock::now();
+
+    Node first = initial;
+    first.h = heuristic(board, first.state);
+    q.push(first);
+    visited.insert(first.state);
+
+    while (!q.empty() && budget(r, start)) {
+        Node current = q.top();
+        q.pop();
+        r.explored++;
+        if (goal(board, current.state)) return solved(r, current);
+
+        for (Node child : successors(board, current)) {
+            r.generated++;
+            if (visited.count(child.state) == 0) {
+                visited.insert(child.state);
+                child.h = heuristic(board, child.state);
+                q.push(child);
+            }
         }
-        r.peak=max(r.peak,(int)q.size());
+        r.peak = max(r.peak, (int)q.size());
     }
     return r;
 }

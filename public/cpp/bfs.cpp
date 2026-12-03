@@ -1,21 +1,28 @@
 #include "common.h"
 
-// FIFO queue: first solution has minimum moves.
-Result bfs(const Board& b,const Node& initial) {
+// BFS: first in, first out.
+Result bfs(const Board& board, const Node& initial) {
     queue<Node> q;
     unordered_set<string> visited;
     Result r;
-    auto start=chrono::steady_clock::now();
-    q.push(initial); visited.insert(initial.state);
-    while(!q.empty() && budget(r,start)) {
-        Node n=q.front(); q.pop();
-        ++r.explored;
-        if(goal(b,n.state)) return solved(r,n);
-        for(Node c:successors(b,n)) {
-            ++r.generated;
-            if(visited.insert(c.state).second) q.push(c);
+    auto start = chrono::steady_clock::now();
+    q.push(initial);
+    visited.insert(initial.state);
+
+    while (!q.empty() && budget(r, start)) {
+        Node current = q.front();
+        q.pop();
+        r.explored++;
+        if (goal(board, current.state)) return solved(r, current);
+
+        for (Node child : successors(board, current)) {
+            r.generated++;
+            if (visited.count(child.state) == 0) {
+                visited.insert(child.state);
+                q.push(child);
+            }
         }
-        r.peak=max(r.peak,(int)q.size());
+        r.peak = max(r.peak, (int)q.size());
     }
     return r;
 }

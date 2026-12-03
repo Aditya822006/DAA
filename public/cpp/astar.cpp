@@ -1,29 +1,44 @@
 #include "common.h"
 
-// Priority queue: smallest f(n) = g(n) + h(n).
-Result astar(const Board& b,const Node& initial) {
-    auto cmp=[&](const Node& a,const Node& c) {
-        return a.path.size()+heuristic(b,a.state)>
-               c.path.size()+heuristic(b,c.state);
-    };
-    priority_queue<Node,vector<Node>,decltype(cmp)> q(cmp);
-    unordered_map<string,int> best;
+// Smallest f gets highest priority.
+struct CompareF {
+    bool operator()(const Node& a, const Node& b) const {
+        return a.f > b.f;
+    }
+};
+
+Result astar(const Board& board, const Node& initial) {
+    priority_queue<Node, vector<Node>, CompareF> q;
+    unordered_map<string, int> best;
     Result r;
-    auto start=chrono::steady_clock::now();
-    q.push(initial); best[initial.state]=0;
-    while(!q.empty() && budget(r,start)) {
-        Node n=q.top(); q.pop();
-        if((int)n.path.size()>best[n.state]) continue;
-        ++r.explored;
-        if(goal(b,n.state)) return solved(r,n);
-        for(Node c:successors(b,n)) {
-            ++r.generated;
-            int g=c.path.size();
-            if(!best.count(c.state)||g<best[c.state]) {
-                best[c.state]=g; q.push(c);
+    auto start = chrono::steady_clock::now();
+
+    Node first = initial;
+    first.g = 0;
+    first.h = heuristic(board, first.state);
+    first.f = first.g + first.h;
+    q.push(first);
+    best[first.state] = 0;
+
+    while (!q.empty() && budget(r, start)) {
+        Node current = q.top();
+        q.pop();
+        if (current.g > best[current.state]) continue;
+        r.explored++;
+        if (goal(board, current.state)) return solved(r, current);
+
+        for (Node child : successors(board, current)) {
+            r.generated++;
+            child.g = current.g + 1;
+            if (best.count(child.state) == 0 ||
+                child.g < best[child.state]) {
+                best[child.state] = child.g;
+                child.h = heuristic(board, child.state);
+                child.f = child.g + child.h;
+                q.push(child);
             }
         }
-        r.peak=max(r.peak,(int)q.size());
+        r.peak = max(r.peak, (int)q.size());
     }
     return r;
 }

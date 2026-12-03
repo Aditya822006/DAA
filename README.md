@@ -23,3 +23,8 @@ BFS: FIFO queue. DFS: LIFO stack with best depth and 60-move cap. Greedy: min-he
 A state contains the player and box positions, with fixed walls/targets. All four search the same graph; cost is total moves, not pushes. Shared safe wall-corner pruning, 60,000 expansion limit and 1.8 second time limit. Exhaustion and resource limits are different. The nearest-target Manhattan sum is admissible and consistent (one push changes h by at most one). BFS and A* return shortest-move solutions if they find a goal. All runtime measurements are actual C++ execution time; no mock benchmarks.
 
 Complexity: V is reachable states, E legal transitions. BFS O(V+E) graph operations; depth-aware DFS may revisit states; priority searches incur heap and heuristic costs. State/path copies add overhead. If F is walkable cells and B boxes, at most C(F,B)*(F-B) states are possible.
+
+## Simplified C++ syntax
+BFS and Greedy use explicit visited.count() and visited.insert(). DFS uses a depth map so shorter routes can be explored. Greedy stores h in each queued node; A* stores g, h and f. Named CompareH and CompareF structs replace lambda functions and decltype. The priority queue compares cached integer scores. No changes to the game rules, limits, or API.
+
+See [VIVA.md](VIVA.md) for quick code modification exercises.

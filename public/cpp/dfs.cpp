@@ -1,26 +1,36 @@
 #include "common.h"
 
-// LIFO stack: follow a branch; limit depth to 60 moves.
-Result dfs(const Board& b,const Node& initial) {
+// DFS: last in, first out. Limit the search to 60 moves.
+Result dfs(const Board& board, const Node& initial) {
     stack<Node> st;
-    unordered_map<string,int> depth;
+    unordered_map<string, int> depth;
     Result r;
-    auto start=chrono::steady_clock::now();
-    st.push(initial); depth[initial.state]=0;
-    while(!st.empty() && budget(r,start)) {
-        Node n=st.top(); st.pop();
-        if((int)n.path.size()>depth[n.state]) continue;
-        ++r.explored;
-        if(goal(b,n.state)) return solved(r,n);
-        if(n.path.size()>=60) { r.limited=true; continue; }
-        for(Node c:successors(b,n)) {
-            ++r.generated;
-            int d=c.path.size();
-            if(!depth.count(c.state)||d<depth[c.state]) {
-                depth[c.state]=d; st.push(c);
+    auto start = chrono::steady_clock::now();
+    st.push(initial);
+    depth[initial.state] = 0;
+
+    while (!st.empty() && budget(r, start)) {
+        Node current = st.top();
+        st.pop();
+        int d = current.path.size();
+        if (d > depth[current.state]) continue;
+        r.explored++;
+        if (goal(board, current.state)) return solved(r, current);
+        if (d >= 60) {
+            r.limited = true;
+            continue;
+        }
+
+        for (Node child : successors(board, current)) {
+            r.generated++;
+            int nextDepth = child.path.size();
+            if (depth.count(child.state) == 0 ||
+                nextDepth < depth[child.state]) {
+                depth[child.state] = nextDepth;
+                st.push(child);
             }
         }
-        r.peak=max(r.peak,(int)st.size());
+        r.peak = max(r.peak, (int)st.size());
     }
     return r;
 }
